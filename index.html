@@ -696,6 +696,7 @@
         const cont = document.getElementById('history'); cont.innerHTML = '';
         const todayStr = new Date().toISOString().split('T')[0];
         const currentYear = new Date().getFullYear().toString();
+        document.getElementById('header-year').innerText = `Status ${currentYear}`;
         const now = new Date();
         
         const focusMonths = [];
@@ -821,7 +822,33 @@
     render();
 
     function exportToGoogleCalendar() {
-        let icsFile = ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Lok-Zulagen-Rechner//DE','METHOD:PUBLISH','X-WR-CALNAME:Dienstplan','X-WR-TIMEZONE:Europe/Berlin'];
+        let icsFile = [
+            'BEGIN:VCALENDAR',
+            'VERSION:2.0',
+            'PRODID:-//Lok-Zulagen-Rechner//DE',
+            'CALSCALE:GREGORIAN',
+            'METHOD:PUBLISH',
+            'X-WR-CALNAME:Dienstplan',
+            'X-WR-TIMEZONE:Europe/Berlin',
+            'BEGIN:VTIMEZONE',
+            'TZID:Europe/Berlin',
+            'X-LIC-LOCATION:Europe/Berlin',
+            'BEGIN:DAYLIGHT',
+            'TZOFFSETFROM:+0100',
+            'TZOFFSETTO:+0200',
+            'TZNAME:CEST',
+            'DTSTART:19700329T020000',
+            'RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU',
+            'END:DAYLIGHT',
+            'BEGIN:STANDARD',
+            'TZOFFSETFROM:+0200',
+            'TZOFFSETTO:+0100',
+            'TZNAME:CET',
+            'DTSTART:19701025T030000',
+            'RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU',
+            'END:STANDARD',
+            'END:VTIMEZONE'
+        ];
         const filterLimit = new Date(); filterLimit.setDate(filterLimit.getDate() - 7); filterLimit.setHours(0,0,0,0);
         data.filter(r => new Date(r.d) >= filterLimit).forEach(shift => {
             const statusFormatted = shift.status;
@@ -855,7 +882,7 @@
             icsFile.push('END:VEVENT');
         });
         icsFile.push('END:VCALENDAR');
-        const blob = new Blob([icsFile.join('\r\n')], { type: 'text/calendar;charset=utf-8' });
+        const blob = new Blob([icsFile.join('\r\n') + '\r\n'], { type: 'text/calendar;charset=utf-8' });
         const link = document.createElement('a'); link.href = URL.createObjectURL(blob); link.download = `Dienstplan_Sync_${new Date().toISOString().split('T')[0]}.ics`; link.click();
         exportJSONFile();
         showToast("iCal (V3.2.3) bereit!");
